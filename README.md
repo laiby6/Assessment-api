@@ -39,9 +39,6 @@ php artisan migrate:fresh --seed
 #  Code Decisions
 ### Database Schema:
 Kept normalization simple with structured relationships: Candidates -> Submissions -> Reviews. Managed cascading constraints gracefully.
-### Custom Token Auth (Instead of Heavy Packages)
-I built a quick security check for candidate tokens without installing large login packages like Sanctum or Passport.
-Instead of installing a facial-recognition security gate, I just put a guard at the door checking names against a guest list.
 ### Token Isolation:
 Strict rule applied to keep system secrets secure—no real or hardcoded credentials used anywhere in the codebase.
 ### Review Audit Logging
@@ -50,6 +47,9 @@ Every time an evaluator saves a review (accepted, rejected), the system logs the
 # Trade-offs Made
 ## SQLite over MySQL:
 Chosen specifically for the local review process to ensure the evaluator can run migrations and tests natively with zero database engine configuration
+## Custom Token Verification: 
+Skipped heavy OAuth protocols to prioritize speed and core business logic execution, keeping infrastructure footprint low.
+
 # Testing Suite (5 Core Criteria Covered)
 php artisan test
 ### Auth Test: 
@@ -68,22 +68,22 @@ Ensures only designated evaluators can grade submissions.
 Confirms that final decisions log correctly into the database.
 
 # API Examples & Verification (screenshots folder attached)
-1. Fetching Assessment Brief
-Endpoint: GET /api/assessments/brief
+### 1. Fetching Assessment Brief
+ Endpoint: GET /api/assessments/brief
 
-Headers: Authorization: Bearer token-JocPG4R9KyQr
+ Headers: Authorization: Bearer token-JocPG4R9KyQr
 
-2. Submitting Code Assessment
-Endpoint: POST /api/assessments/submit
+### 2. Submitting Code Assessment
+ Endpoint: POST /api/assessments/submit
 
-Headers: Authorization: Bearer token-JocPG4R9KyQr
+ Headers: Authorization: Bearer token-JocPG4R9KyQr
 
-Payload (JSON):
+ Payload (JSON):
 
-3. Reviewer Assessment Evaluation
-Endpoint: POST /api/reviewer/submissions/{submission.id}/review
+### 3. Reviewer Assessment Evaluation
+ Endpoint: POST /api/reviewer/submissions/{submission.id}/review
 
-Payload (JSON):
+ Payload (JSON):
 
 # Operational Notes (Production Ready)
 Deployment:
